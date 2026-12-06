@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -7,35 +6,34 @@
   <title>COIN HUNTER</title>
 
   <style>
+    /* 全体の基本設定 */
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
+      padding: 20px 0;
       display: flex;
       justify-content: center;
       align-items: center;
-      background: linear-gradient(135deg, #123c32, #071d27);
-      color: white;
+      background: linear-gradient(135deg, #071b36, #164e7a);
+      color: #eaf6ff;
       font-family: sans-serif;
       text-align: center;
     }
 
-    .container {
-      width: 90%;
-      max-width: 400px;
-      padding: 20px;
-    }
-
-    h1 {
-      color: #ffd54a;
-      font-size: 36px;
-    }
-
+    /* ボタンのタッチ設定 */
     button {
-      padding: 15px 25px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
       border: none;
       border-radius: 12px;
-      background: #ffd54a;
-      color: #24352c;
+      background: #7dd3fc;
+      color: #08263b;
       font-size: 18px;
       font-weight: bold;
       cursor: pointer;
@@ -45,52 +43,234 @@
       transform: scale(0.95);
     }
 
+    /* 各画面の共通設定 */
+    .container {
+      width: 94%;
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #103657;
+      border: 1px solid #3475a1;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
     .hidden {
       display: none;
     }
 
-    /* ゲームのマス目 */
+    h1 {
+      color: #7dd3fc;
+      font-size: 32px;
+      margin-top: 5px;
+    }
+
+    p {
+      color: #d5ebfa;
+      line-height: 1.7;
+    }
+
+    .main-button {
+      width: 100%;
+      padding: 17px;
+      margin-top: 20px;
+    }
+
+    .seal-logo {
+      font-size: 75px;
+      margin: 20px 0;
+    }
+
+    /* スコアと残り時間 */
+    .status-bar {
+      display: flex;
+      justify-content: space-around;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .status-item {
+      flex: 1;
+      padding: 12px 5px;
+      border-radius: 12px;
+      background: #1d5079;
+      color: #bfeaff;
+      font-weight: bold;
+    }
+
+    .status-value {
+      display: block;
+      margin-top: 5px;
+      color: #ffffff;
+      font-size: 24px;
+    }
+
+    /* 残り時間が少なくなったときの色 */
+    .timer-warning {
+      color: #facc15;
+    }
+
+    .timer-danger {
+      color: #fb4b4b;
+    }
+
+    /* ゲームフィールド */
     .board {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin: 20px auto;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+      margin: 18px auto;
     }
 
     .cell {
       aspect-ratio: 1;
-      background: #285b48;
-      border-radius: 10px;
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 30px;
+      min-width: 0;
+      background: #1b5682;
+      border: 1px solid #367ca9;
+      border-radius: 7px;
+      font-size: clamp(16px, 5vw, 28px);
     }
 
-    /* 移動ボタン */
+    /* シャチがいるマス：暗い色と赤い警告の光で危険を表現 */
+    .orca-cell {
+      position: relative;
+      z-index: 2;
+      overflow: visible;
+      background: #07111f;
+      border: 2px solid #fb7185;
+      box-shadow: 0 0 7px rgba(248, 79, 105, 0.85);
+      animation: orcaThreatPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    /* 生成したシャチのピクセルアート */
+    .orca-sprite {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.45));
+    }
+
+    .orca-result {
+      display: block;
+      width: 125px;
+      height: 125px;
+      margin: 12px auto;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 10px rgba(248, 79, 105, 0.8));
+    }
+
+    @keyframes orcaThreatPulse {
+      from {
+        box-shadow: 0 0 4px rgba(248, 79, 105, 0.55);
+      }
+      to {
+        box-shadow: 0 0 13px 4px rgba(248, 79, 105, 0.95);
+      }
+    }
+
+    /* 魚：大きく表示し、金色の光と「3点」バッジで目立たせる */
+    .fish-cell {
+      position: relative;
+      z-index: 3;
+      overflow: visible;
+      border: 2px solid #fff9c4;
+      border-radius: 9px;
+      background: radial-gradient(circle at 35% 25%, #fffde7, #facc15 58%, #f97316);
+      font-size: clamp(23px, 7vw, 36px);
+      animation: fishGlow 0.65s ease-in-out infinite alternate;
+    }
+
+    .fish-cell::after {
+      content: "3点";
+      position: absolute;
+      right: -6px;
+      top: -7px;
+      padding: 2px 4px;
+      border: 1px solid #ffffff;
+      border-radius: 999px;
+      background: #fff7a8;
+      color: #713f12;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1.2;
+      box-shadow: 0 0 7px rgba(255, 239, 120, 0.95);
+      pointer-events: none;
+    }
+
+    @keyframes fishGlow {
+      from {
+        transform: scale(1);
+        filter: brightness(1);
+        box-shadow: 0 0 5px 1px rgba(250, 204, 21, 0.65);
+      }
+      to {
+        transform: scale(1.13);
+        filter: brightness(1.22);
+        box-shadow: 0 0 15px 5px rgba(250, 204, 21, 1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fish-cell,
+      .orca-cell {
+        animation: none;
+      }
+    }
+
+    /* 操作ボタン */
     .controls {
       display: grid;
-      grid-template-columns: repeat(3, 65px);
-      grid-template-rows: repeat(2, 50px);
+      grid-template-columns: repeat(3, 68px);
+      grid-template-rows: repeat(2, 52px);
       justify-content: center;
-      gap: 7px;
-      margin-top: 20px;
+      gap: 8px;
+      margin: 20px auto;
+      touch-action: manipulation;
     }
 
     .move-button {
       width: 100%;
       height: 100%;
       padding: 0;
-      font-size: 22px;
+      font-size: 24px;
     }
 
     .empty {
       visibility: hidden;
     }
 
-    .score {
-      font-size: 22px;
+    /* 結果画面 */
+    .final-score {
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 14px;
+      background: #1d5079;
+      font-size: 20px;
+    }
+
+    .final-score span {
+      display: block;
+      margin-top: 10px;
+      color: #7dd3fc;
+      font-size: 40px;
       font-weight: bold;
+    }
+
+    @media (max-width: 360px) {
+      .controls {
+        grid-template-columns: repeat(3, 60px);
+      }
+
+      .container {
+        padding: 14px;
+      }
     }
   </style>
 </head>
@@ -99,238 +279,509 @@
 
   <!-- タイトル画面 -->
   <div class="container" id="title-screen">
-
     <h1>COIN HUNTER</h1>
-
-    <p>コインを集めてハイスコアを目指そう！</p>
-
-    <button onclick="startGame()">
+    <div class="seal-logo">🦭</div>
+    <p>
+      アザラシと一緒に海を冒険しよう！<br>
+      貝・イカ・魚を集めて、シャチから逃げ切ろう！<br>
+      制限時間は60秒！
+    </p>
+    <button class="main-button" onclick="startGame()">
       GAME START
     </button>
-
   </div>
 
 
   <!-- ゲーム画面 -->
   <div class="container hidden" id="game-screen">
-
     <h1>COIN HUNTER</h1>
 
-    <div class="score">
-      SCORE：<span id="score">0</span>
-    </div>
-    
-    <div class="score">
-      TIME：<span id="timer">60</span>秒
+    <div class="status-bar">
+      <div class="status-item">
+        SCORE
+        <span class="status-value" id="score">0</span>
+      </div>
+      <div class="status-item">
+        TIME
+        <span class="status-value" id="timer">60</span>
+      </div>
     </div>
 
     <div class="board" id="board"></div>
 
-    <p>矢印ボタンでコインを集めよう！</p>
+    <p>矢印ボタンでアザラシを動かそう！</p>
 
     <div class="controls">
+      <button type="button" class="move-button empty" tabindex="-1" aria-hidden="true"> </button>
+      <button type="button" class="move-button" onclick="movePlayer('up')" aria-label="上へ移動">↑</button>
+      <button type="button" class="move-button empty" tabindex="-1" aria-hidden="true"> </button>
 
-      <button class="move-button empty"> </button>
-      <button class="move-button" onclick="movePlayer('up')">↑</button>
-      <button class="move-button empty"> </button>
-
-      <button class="move-button" onclick="movePlayer('left')">←</button>
-      <button class="move-button" onclick="movePlayer('down')">↓</button>
-      <button class="move-button" onclick="movePlayer('right')">→</button>
-
+      <button type="button" class="move-button" onclick="movePlayer('left')" aria-label="左へ移動">←</button>
+      <button type="button" class="move-button" onclick="movePlayer('down')" aria-label="下へ移動">↓</button>
+      <button type="button" class="move-button" onclick="movePlayer('right')" aria-label="右へ移動">→</button>
     </div>
 
-    <p>
-      <button onclick="backToTitle()">タイトルに戻る</button>
-    </p>
-
+    <button class="main-button" onclick="backToTitle()">
+      タイトルに戻る
+    </button>
   </div>
+
 
   <!-- 結果画面 -->
   <div class="container hidden" id="result-screen">
+    <h1 id="result-title">TIME UP!</h1>
+    <div class="seal-logo" id="result-character">🦭</div>
+    <p id="result-message">お疲れさまでした！</p>
 
-    <h1>TIME UP!</h1>
-
-    <p>ゲーム終了！</p>
-
-    <div class="score">
-      最終スコア：<span id="final-score">0</span>
+    <div class="final-score">
+      最終スコア
+      <span id="final-score">0</span>
     </div>
 
-    <button onclick="startGame()">
+    <button class="main-button" onclick="startGame()">
       もう一度遊ぶ
     </button>
 
-    <p>
-      <button onclick="backToTitle()">
-        タイトルに戻る
-      </button>
-    </p>
-
+    <button class="main-button" onclick="backToTitle()">
+      タイトルに戻る
+    </button>
   </div>
 
+
   <script>
+    // --------------------------------
+    // 1. ゲームの基本設定
+    // --------------------------------
 
-    // ゲームの基本設定
-    const boardSize = 5;
+    const BOARD_COLS = 8;
+    const BOARD_ROWS = 8;
 
-    let playerPosition = 12;
-    let coinPosition = 0;
+    const GAME_SECONDS = 60;
+    const MAX_ITEMS = 6;
+    const INITIAL_ITEMS = 4;
+
+    const ITEM_LIFETIME_MS = 7000;
+    const ITEM_SPAWN_INTERVAL_MS = 1500;
+    const ORCA_MOVE_INTERVAL_MS = 900;
+
+    // アイテムの種類と得点。魚は出現しにくくする。
+    const ITEM_TYPES = [
+      { name: "貝", emoji: "🐚", points: 1, weight: 6 },
+      { name: "イカ", emoji: "🦑", points: 2, weight: 3 },
+      { name: "魚", emoji: "🐟", points: 3, weight: 1 }
+    ];
+
+    let playerPosition = 0;
+    let orcaPosition = 0;
+    let items = [];
     let score = 0;
-    let timeLeft = 60;
+    let timeLeft = GAME_SECONDS;
+    let gameActive = false;
+
     let timerId = null;
+    let itemSpawnId = null;
+    let itemCleanupId = null;
+    let orcaMoveId = null;
 
 
-    // ゲーム開始
-   function startGame() {
+    // --------------------------------
+    // 2. ゲーム内タイマーをすべて停止
+    // --------------------------------
 
-  // 以前のタイマーがあれば停止
-  if (timerId !== null) {
-    clearInterval(timerId);
-  }
+    function stopGameTimers() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
 
-  score = 0;
-  playerPosition = 12;
-  timeLeft = 60;
+      if (itemSpawnId !== null) {
+        clearInterval(itemSpawnId);
+        itemSpawnId = null;
+      }
 
-  document.getElementById("timer").textContent = timeLeft;
+      if (itemCleanupId !== null) {
+        clearInterval(itemCleanupId);
+        itemCleanupId = null;
+      }
 
-  placeCoin();
-
-  document.getElementById("title-screen").classList.add("hidden");
-  document.getElementById("game-screen").classList.remove("hidden");
-  document.getElementById("result-screen").classList.add("hidden");
-
-  updateBoard();
-
-  // 1秒ごとに時間を更新
-  timerId = setInterval(updateTimer, 1000);
-
-}
-
-// 残り時間を更新する
-function updateTimer() {
-
-  timeLeft -= 1;
-
-  document.getElementById("timer").textContent = timeLeft;
-
-  if (timeLeft <= 0) {
-
-    clearInterval(timerId);
-
-    timerId = null;
-
-    endGame();
-
-  }
-
-}
-
-// ゲーム終了
-function endGame() {
-
-  document.getElementById("game-screen").classList.add("hidden");
-
-  document.getElementById("result-screen").classList.remove("hidden");
-
-  document.getElementById("final-score").textContent = score;
-
-}
-
-
-    // コインをランダムに配置
-    function placeCoin() {
-
-      do {
-        coinPosition = Math.floor(Math.random() * 25);
-      } while (coinPosition === playerPosition);
-
+      if (orcaMoveId !== null) {
+        clearInterval(orcaMoveId);
+        orcaMoveId = null;
+      }
     }
 
 
-    // フィールドを表示
+    // --------------------------------
+    // 3. ゲーム開始
+    // --------------------------------
+
+    function startGame() {
+      stopGameTimers();
+
+      score = 0;
+      timeLeft = GAME_SECONDS;
+      items = [];
+
+      // アザラシはフィールド中央から開始
+      playerPosition =
+        Math.floor(BOARD_ROWS / 2) * BOARD_COLS
+        + Math.floor(BOARD_COLS / 2);
+
+      // シャチは左上から追いかけてくる
+      orcaPosition = 0;
+
+      gameActive = true;
+
+      // 最初にアイテムを4つ配置
+      for (let i = 0; i < INITIAL_ITEMS; i++) {
+        spawnItem(false);
+      }
+
+      document.getElementById("title-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+
+      updateTimerDisplay();
+      updateBoard();
+
+      // 1秒ごとに残り時間を更新
+      timerId = setInterval(updateTimer, 1000);
+
+      // 1.5秒ごとにアイテムを出現させる
+      itemSpawnId = setInterval(spawnItem, ITEM_SPAWN_INTERVAL_MS);
+
+      // 0.25秒ごとに期限切れアイテムを確認
+      itemCleanupId = setInterval(removeExpiredItems, 250);
+
+      // 約0.9秒ごとにシャチを移動
+      orcaMoveId = setInterval(moveOrca, ORCA_MOVE_INTERVAL_MS);
+    }
+
+
+    // --------------------------------
+    // 4. アイテムの種類を重み付きで抽選
+    // --------------------------------
+
+    function chooseItemType() {
+      const totalWeight = ITEM_TYPES.reduce(
+        (total, item) => total + item.weight,
+        0
+      );
+
+      let randomValue = Math.random() * totalWeight;
+
+      for (const item of ITEM_TYPES) {
+        randomValue -= item.weight;
+
+        if (randomValue < 0) {
+          return item;
+        }
+      }
+
+      return ITEM_TYPES[0];
+    }
+
+
+    // --------------------------------
+    // 5. アイテムを出現させる
+    // --------------------------------
+
+    function spawnItem(shouldRender = true) {
+      if (!gameActive && shouldRender) {
+        return;
+      }
+
+      if (items.length >= MAX_ITEMS) {
+        return;
+      }
+
+      // アザラシ・シャチ・既存アイテムの場所には出さない
+      const occupiedPositions = new Set([
+        playerPosition,
+        orcaPosition,
+        ...items.map(item => item.position)
+      ]);
+
+      const availablePositions = [];
+
+      for (let position = 0; position < BOARD_ROWS * BOARD_COLS; position++) {
+        if (!occupiedPositions.has(position)) {
+          availablePositions.push(position);
+        }
+      }
+
+      if (availablePositions.length === 0) {
+        return;
+      }
+
+      const randomIndex = Math.floor(
+        Math.random() * availablePositions.length
+      );
+
+      const position = availablePositions[randomIndex];
+      const itemType = chooseItemType();
+
+      items.push({
+        position: position,
+        type: itemType,
+        expiresAt: Date.now() + ITEM_LIFETIME_MS
+      });
+
+      if (shouldRender) {
+        updateBoard();
+      }
+    }
+
+
+    // --------------------------------
+    // 6. 時間切れのアイテムを消す
+    // --------------------------------
+
+    function removeExpiredItems() {
+      const now = Date.now();
+
+      const remainingItems = items.filter(
+        item => item.expiresAt > now
+      );
+
+      if (remainingItems.length !== items.length) {
+        items = remainingItems;
+        updateBoard();
+      }
+    }
+
+
+    // --------------------------------
+    // 7. ゲーム画面を更新
+    // --------------------------------
+
     function updateBoard() {
-
       const board = document.getElementById("board");
-
       board.innerHTML = "";
 
-      for (let position = 0; position < 25; position++) {
+      const itemByPosition = new Map(
+        items.map(item => [item.position, item])
+      );
 
+      for (let position = 0; position < BOARD_ROWS * BOARD_COLS; position++) {
         const cell = document.createElement("div");
-
         cell.className = "cell";
 
         if (position === playerPosition) {
-          cell.textContent = "🧑‍🚀";
-        } else if (position === coinPosition) {
-          cell.textContent = "🪙";
+          cell.textContent = "🦭";
+          cell.setAttribute("aria-label", "アザラシ");
+        } else if (position === orcaPosition) {
+          cell.classList.add("orca-cell");
+
+          const orcaImage = document.createElement("img");
+          orcaImage.className = "orca-sprite";
+          orcaImage.src = "./orca.webp";
+          orcaImage.alt = "シャチ";
+          cell.appendChild(orcaImage);
+
+          cell.setAttribute("aria-label", "シャチ");
+        } else if (itemByPosition.has(position)) {
+          const item = itemByPosition.get(position);
+          cell.textContent = item.type.emoji;
+
+          if (item.type.name === "魚") {
+            cell.classList.add("fish-cell");
+          }
+
+          cell.setAttribute(
+            "aria-label",
+            `${item.type.name}、${item.type.points}点`
+          );
         }
 
         board.appendChild(cell);
-
       }
 
       document.getElementById("score").textContent = score;
-
     }
 
 
-    // プレイヤーを移動
+    // --------------------------------
+    // 8. アザラシを移動
+    // --------------------------------
+
     function movePlayer(direction) {
-
-      const row = Math.floor(playerPosition / boardSize);
-      const column = playerPosition % boardSize;
-
-      if (direction === "up" && row > 0) {
-        playerPosition -= boardSize;
+      if (!gameActive) {
+        return;
       }
 
-      if (direction === "down" && row < 4) {
-        playerPosition += boardSize;
+      const row = Math.floor(playerPosition / BOARD_COLS);
+      const column = playerPosition % BOARD_COLS;
+      let nextPosition = playerPosition;
+
+      if (direction === "up" && row > 0) {
+        nextPosition -= BOARD_COLS;
+      }
+
+      if (direction === "down" && row < BOARD_ROWS - 1) {
+        nextPosition += BOARD_COLS;
       }
 
       if (direction === "left" && column > 0) {
-        playerPosition -= 1;
+        nextPosition -= 1;
       }
 
-      if (direction === "right" && column < 4) {
-        playerPosition += 1;
+      if (direction === "right" && column < BOARD_COLS - 1) {
+        nextPosition += 1;
       }
 
-      // コインを回収
-      if (playerPosition === coinPosition) {
+      // シャチがいるマスに入ったら捕まる
+      if (nextPosition === orcaPosition) {
+        playerPosition = nextPosition;
+        updateBoard();
+        endGame("CAUGHT");
+        return;
+      }
 
-        score += 1;
+      playerPosition = nextPosition;
 
-        placeCoin();
+      // 移動先にアイテムがあれば回収
+      const caughtItemIndex = items.findIndex(
+        item => item.position === playerPosition
+      );
 
+      if (caughtItemIndex !== -1) {
+        const caughtItem = items[caughtItemIndex];
+        score += caughtItem.type.points;
+        items.splice(caughtItemIndex, 1);
+
+        // 回収した分をすぐ補充
+        spawnItem(false);
       }
 
       updateBoard();
-
     }
 
 
-    // タイトルに戻る
-function backToTitle() {
+    // --------------------------------
+    // 9. シャチがアザラシを追いかける
+    // --------------------------------
 
-  if (timerId !== null) {
+    function moveOrca() {
+      if (!gameActive) {
+        return;
+      }
 
-    clearInterval(timerId);
+      const orcaRow = Math.floor(orcaPosition / BOARD_COLS);
+      const orcaColumn = orcaPosition % BOARD_COLS;
+      const playerRow = Math.floor(playerPosition / BOARD_COLS);
+      const playerColumn = playerPosition % BOARD_COLS;
 
-    timerId = null;
+      const rowDifference = playerRow - orcaRow;
+      const columnDifference = playerColumn - orcaColumn;
 
-  }
+      // 縦か横のうち、距離がある方向へ1マス進む
+      if (rowDifference !== 0 && columnDifference !== 0) {
+        if (Math.random() < 0.5) {
+          orcaPosition += Math.sign(rowDifference) * BOARD_COLS;
+        } else {
+          orcaPosition += Math.sign(columnDifference);
+        }
+      } else if (rowDifference !== 0) {
+        orcaPosition += Math.sign(rowDifference) * BOARD_COLS;
+      } else if (columnDifference !== 0) {
+        orcaPosition += Math.sign(columnDifference);
+      }
 
-  document.getElementById("game-screen").classList.add("hidden");
+      // シャチがアザラシに追いついたらゲーム終了
+      if (orcaPosition === playerPosition) {
+        updateBoard();
+        endGame("CAUGHT");
+        return;
+      }
 
-  document.getElementById("result-screen").classList.add("hidden");
+      // シャチが通過した場所のアイテムは消す
+      items = items.filter(item => item.position !== orcaPosition);
 
-  document.getElementById("title-screen").classList.remove("hidden");
+      updateBoard();
+    }
 
-}
+
+    // --------------------------------
+    // 10. 残り時間の色と数値を更新
+    // --------------------------------
+
+    function updateTimerDisplay() {
+      const timerElement = document.getElementById("timer");
+
+      timerElement.textContent = timeLeft;
+      timerElement.classList.remove("timer-warning", "timer-danger");
+
+      if (timeLeft <= 3) {
+        timerElement.classList.add("timer-danger");
+      } else if (timeLeft <= 10) {
+        timerElement.classList.add("timer-warning");
+      }
+    }
+
+
+    // --------------------------------
+    // 11. 残り時間を減らす
+    // --------------------------------
+
+    function updateTimer() {
+      if (!gameActive) {
+        return;
+      }
+
+      timeLeft -= 1;
+      updateTimerDisplay();
+
+      if (timeLeft <= 0) {
+        endGame("TIME_UP");
+      }
+    }
+
+
+    // --------------------------------
+    // 12. ゲーム終了
+    // --------------------------------
+
+    function endGame(reason) {
+      if (!gameActive) {
+        return;
+      }
+
+      gameActive = false;
+      stopGameTimers();
+
+      const resultTitle = document.getElementById("result-title");
+      const resultCharacter = document.getElementById("result-character");
+      const resultMessage = document.getElementById("result-message");
+
+      if (reason === "CAUGHT") {
+        resultTitle.textContent = "CAUGHT!";
+        resultCharacter.innerHTML = '<img class="orca-result" src="./orca.webp" alt="シャチ">';
+        resultMessage.textContent = "恐ろしいシャチに捕まってしまった！";
+      } else {
+        resultTitle.textContent = "TIME UP!";
+        resultCharacter.textContent = "🦭";
+        resultMessage.textContent = "60秒間よく頑張りました！";
+      }
+
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+      document.getElementById("final-score").textContent = score;
+    }
+
+
+    // --------------------------------
+    // 13. タイトルに戻る
+    // --------------------------------
+
+    function backToTitle() {
+      gameActive = false;
+      stopGameTimers();
+
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("title-screen").classList.remove("hidden");
+    }
 
   </script>
 
