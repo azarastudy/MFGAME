@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COIN HUNTER</title>
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #123c32, #071d27);
+      color: white;
+      font-family: sans-serif;
+      text-align: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 400px;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #ffd54a;
+      font-size: 36px;
+    }
+
+    button {
+      padding: 15px 25px;
+      border: none;
+      border-radius: 12px;
+      background: #ffd54a;
+      color: #24352c;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* ゲームのマス目 */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 20px auto;
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      background: #285b48;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 30px;
+    }
+
+    /* 移動ボタン */
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 65px);
+      grid-template-rows: repeat(2, 50px);
+      justify-content: center;
+      gap: 7px;
+      margin-top: 20px;
+    }
+
+    .move-button {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      font-size: 22px;
+    }
+
+    .empty {
+      visibility: hidden;
+    }
+
+    .score {
+      font-size: 22px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- タイトル画面 -->
+  <div class="container" id="title-screen">
+
+    <h1>COIN HUNTER</h1>
+
+    <p>コインを集めてハイスコアを目指そう！</p>
+
+    <button onclick="startGame()">
+      GAME START
+    </button>
+
+  </div>
+
+
+  <!-- ゲーム画面 -->
+  <div class="container hidden" id="game-screen">
+
+    <h1>COIN HUNTER</h1>
+
+    <div class="score">
+      SCORE：<span id="score">0</span>
+    </div>
+    
+    <div class="score">
+      TIME：<span id="timer">60</span>秒
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <p>矢印ボタンでコインを集めよう！</p>
+
+    <div class="controls">
+
+      <button class="move-button empty"> </button>
+      <button class="move-button" onclick="movePlayer('up')">↑</button>
+      <button class="move-button empty"> </button>
+
+      <button class="move-button" onclick="movePlayer('left')">←</button>
+      <button class="move-button" onclick="movePlayer('down')">↓</button>
+      <button class="move-button" onclick="movePlayer('right')">→</button>
+
+    </div>
+
+    <p>
+      <button onclick="backToTitle()">タイトルに戻る</button>
+    </p>
+
+  </div>
+
+  <!-- 結果画面 -->
+  <div class="container hidden" id="result-screen">
+
+    <h1>TIME UP!</h1>
+
+    <p>ゲーム終了！</p>
+
+    <div class="score">
+      最終スコア：<span id="final-score">0</span>
+    </div>
+
+    <button onclick="startGame()">
+      もう一度遊ぶ
+    </button>
+
+    <p>
+      <button onclick="backToTitle()">
+        タイトルに戻る
+      </button>
+    </p>
+
+  </div>
+
+  <script>
+
+    // ゲームの基本設定
+    const boardSize = 5;
+
+    let playerPosition = 12;
+    let coinPosition = 0;
+    let score = 0;
+    let timeLeft = 60;
+    let timerId = null;
+
+
+    // ゲーム開始
+   function startGame() {
+
+  // 以前のタイマーがあれば停止
+  if (timerId !== null) {
+    clearInterval(timerId);
+  }
+
+  score = 0;
+  playerPosition = 12;
+  timeLeft = 60;
+
+  document.getElementById("timer").textContent = timeLeft;
+
+  placeCoin();
+
+  document.getElementById("title-screen").classList.add("hidden");
+  document.getElementById("game-screen").classList.remove("hidden");
+  document.getElementById("result-screen").classList.add("hidden");
+
+  updateBoard();
+
+  // 1秒ごとに時間を更新
+  timerId = setInterval(updateTimer, 1000);
+
+}
+
+// 残り時間を更新する
+function updateTimer() {
+
+  timeLeft -= 1;
+
+  document.getElementById("timer").textContent = timeLeft;
+
+  if (timeLeft <= 0) {
+
+    clearInterval(timerId);
+
+    timerId = null;
+
+    endGame();
+
+  }
+
+}
+
+// ゲーム終了
+function endGame() {
+
+  document.getElementById("game-screen").classList.add("hidden");
+
+  document.getElementById("result-screen").classList.remove("hidden");
+
+  document.getElementById("final-score").textContent = score;
+
+}
+
+
+    // コインをランダムに配置
+    function placeCoin() {
+
+      do {
+        coinPosition = Math.floor(Math.random() * 25);
+      } while (coinPosition === playerPosition);
+
+    }
+
+
+    // フィールドを表示
+    function updateBoard() {
+
+      const board = document.getElementById("board");
+
+      board.innerHTML = "";
+
+      for (let position = 0; position < 25; position++) {
+
+        const cell = document.createElement("div");
+
+        cell.className = "cell";
+
+        if (position === playerPosition) {
+          cell.textContent = "🧑‍🚀";
+        } else if (position === coinPosition) {
+          cell.textContent = "🪙";
+        }
+
+        board.appendChild(cell);
+
+      }
+
+      document.getElementById("score").textContent = score;
+
+    }
+
+
+    // プレイヤーを移動
+    function movePlayer(direction) {
+
+      const row = Math.floor(playerPosition / boardSize);
+      const column = playerPosition % boardSize;
+
+      if (direction === "up" && row > 0) {
+        playerPosition -= boardSize;
+      }
+
+      if (direction === "down" && row < 4) {
+        playerPosition += boardSize;
+      }
+
+      if (direction === "left" && column > 0) {
+        playerPosition -= 1;
+      }
+
+      if (direction === "right" && column < 4) {
+        playerPosition += 1;
+      }
+
+      // コインを回収
+      if (playerPosition === coinPosition) {
+
+        score += 1;
+
+        placeCoin();
+
+      }
+
+      updateBoard();
+
+    }
+
+
+    // タイトルに戻る
+function backToTitle() {
+
+  if (timerId !== null) {
+
+    clearInterval(timerId);
+
+    timerId = null;
+
+  }
+
+  document.getElementById("game-screen").classList.add("hidden");
+
+  document.getElementById("result-screen").classList.add("hidden");
+
+  document.getElementById("title-screen").classList.remove("hidden");
+
+}
+
+  </script>
+
+</body>
+</html>
